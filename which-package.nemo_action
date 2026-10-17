@@ -1,0 +1,11 @@
+[Nemo Action]
+Name=Which package
+Comment=Which package is this from?
+Exec=bash -c 'for f in %F; do if [ -L "$f" ]; then echo "$f"; fi; readlink -f "$f"; done | xargs dpkg -S 2>&1; read -n1'
+Icon-Name=xsi-package-x-generic-symbolic
+Selection=notnone
+Extensions=any
+Quote=double
+Dependencies=bash;dpkg;readlink;
+Files=/bin/*;/etc/*;/lib*/*;/opt/*;/sbin/*;/usr/*;
+Terminal=true
