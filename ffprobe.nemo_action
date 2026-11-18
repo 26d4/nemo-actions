@@ -4,6 +4,7 @@ Exec=sh -c "ffprobe -hide_banner %F 2>&1 | zenity --text-info --title=ffprobe --
 Selection=s
 
 Mimetypes=video/*;audio/*;
+Extensions=umx;
 
 Comment=Probe %f with ffprobe
 Icon-Name=media-playback-start

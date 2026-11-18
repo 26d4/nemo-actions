@@ -3,6 +3,7 @@ Name=Convert media format
 Exec=<ffmpeg-convert.sh %F>
 Selection=s
 Mimetypes=video/*;audio/*;
+Extensions=umx;
 
 Comment=Convert %f with ffmpeg
 Icon-Name=video-editor
