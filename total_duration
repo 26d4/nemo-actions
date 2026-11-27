@@ -14,19 +14,19 @@ done
 
 set -- "${FILES[@]}"
 
-exec 44> >(zenity --progress --auto-close --auto-kill --width=500)
-trap 'exec 44>&-' EXIT
+exec {fd}> >(zenity --progress --auto-close --auto-kill --width=500)
+trap 'exec {fd}>&-' EXIT
 
 TEXT=$(
 	i=0
 	for f in "$@"; do
-		echo "$((i*100/$#))" >&44
-		echo "# $f" >&44
+		echo "$((i*100/$#))" >&$fd
+		echo "# $f" >&$fd
 		ffprobe -v quiet -of csv=p=0 -show_entries format=duration "$f"
 		i=$((i+1))
 	done | awk '{sum += $1}; END{printf "%dh %dm %ds\n", sum/3600, sum%3600/60, sum%60}'
 )
 
-echo 100 >&44
+echo 100 >&$fd
 
 zenity --info --title="Total duration" --text="$TEXT" &
