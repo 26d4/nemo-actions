@@ -14,18 +14,14 @@ done
 
 set -- "${FILES[@]}"
 
-FIFO=$(mktemp -u --tmpdir"${XDG_RUNTIME_DIR:+=$XDG_RUNTIME_DIR}" "$$-XXXX")
-mkfifo "$FIFO"
-
-trap 'rm -f "$FIFO"' EXIT
-
-tail -f "$FIFO" | zenity --progress --auto-close --auto-kill --width=500 &
+exec 44> >(zenity --progress --auto-close --auto-kill --width=500)
+trap 'exec 44>&-' EXIT
 
 TEXT=$(
 	i=0
 	for f in "$@"; do
-		echo "$((i*100/$#))" >> "$FIFO"
-		echo "# $f" >> "$FIFO"
+		echo "$((i*100/$#))" >&44
+		echo "# $f" >&44
 		ffprobe -v quiet -of default=nk=1:nw=1 -show_entries format=duration,size "$f" || continue
 		basename "$f"
 		echo
@@ -33,6 +29,6 @@ TEXT=$(
 	done | awk -v FS='\n' -v RS='' '{printf "%d %s\n", $2/$1, $3}' | sort -n
 )
 
-echo 100 >> "$FIFO"
+echo 100 >&44
 
 zenity --text-info --title="Size to duaration ratio" --font=monospace --width=600 --height=600 --no-wrap <<< "$TEXT" &

@@ -14,23 +14,19 @@ done
 
 set -- "${FILES[@]}"
 
-FIFO=$(mktemp -u --tmpdir"${XDG_RUNTIME_DIR:+=$XDG_RUNTIME_DIR}" "$$-XXXX")
-mkfifo "$FIFO"
-
-trap 'rm -f "$FIFO"' EXIT
-
-tail -f "$FIFO" | zenity --progress --auto-close --auto-kill --width=500 &
+exec 44> >(zenity --progress --auto-close --auto-kill --width=500)
+trap 'exec 44>&-' EXIT
 
 TEXT=$(
 	i=0
 	for f in "$@"; do
-		echo "$((i*100/$#))" >> "$FIFO"
-		echo "# $f" >> "$FIFO"
+		echo "$((i*100/$#))" >&44
+		echo "# $f" >&44
 		ffprobe -v quiet -of csv=p=0 -show_entries format=duration "$f"
 		i=$((i+1))
 	done | awk '{sum += $1}; END{printf "%dh %dm %ds\n", sum/3600, sum%3600/60, sum%60}'
 )
 
-echo 100 >> "$FIFO"
+echo 100 >&44
 
 zenity --info --title="Total duration" --text="$TEXT" &
